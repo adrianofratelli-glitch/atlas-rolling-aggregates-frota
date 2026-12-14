@@ -36,7 +36,7 @@ UTC dispara às 04:10 locais e a janela continua certa. Decisão e medição em
 
 ## Executada num MongoDB de verdade
 
-O deploy continua pendente, mas a Function versionada já roda contra um banco `*_test`:
+Além do deploy, a Function versionada roda contra um banco `*_test`:
 `tests/js/rodar_function_mongosh.js` troca só o `context` do App Services por uma conexão do
 mongosh. `tests/test_live_trigger.py` exige que o resultado seja idêntico ao job do Python:
 mesmas chaves, `n`, somas e janela, mesmos `lidos`/`gravados` e a chave velha removida.
@@ -58,8 +58,13 @@ O script `scripts/trigger_deploy.sh`:
    (não cria credencial);
 3. copia esta pasta para um diretório temporário e preenche o nome do cluster no data source
    (o arquivo versionado só tem `${ATLAS_CLUSTER_NAME}`);
-4. faz `appservices push`: atualiza o app de `APPSERVICES_APP_ID` ou, na primeira vez, cria
+4. converte a cópia para o formato do `appservices` CLI 2.x (config `20230101`, metadados em
+   `.mdb/meta.json`);
+5. faz `appservices push`: atualiza o app de `APPSERVICES_APP_ID` ou, na primeira vez, cria
    o app e grava o ID no `.env`.
+
+Sem sessão, o script aceita a chave exportada como `MONGODB_ATLAS_PUBLIC_API_KEY`/`MONGODB_ATLAS_PRIVATE_API_KEY`.
+Não dá para fazer `source` no `.env`: a URI tem `&` sem aspas.
 
 Para conferir depois: `appservices apps describe --app <id>` lista os dois triggers e
 `appservices function run --app <id> --name rodarJob` roda o job uma vez (novo documento em
